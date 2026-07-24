@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}홈 - Tiny Market{% endblock %}
+{% block content %}
+<section>
+    <h2>중고 상품을 쉽고 안전하게 거래하세요</h2>
+    <p>Tiny Second-hand Shopping Platform</p>
+</section>
+<section class="search-section">
+    <h2>상품 검색</h2>
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <input type="text" name="keyword" placeholder="상품명 또는 설명 검색" value="{{ keyword }}">
+        <select name="category">
+            <option value="">전체 카테고리</option>
+            {% for item in ["전자기기", "의류", "도서", "생활용품", "기타"] %}
+                <option value="{{ item }}" {% if category == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <select name="status">
+            <option value="">전체 상태</option>
+            {% for item in ["판매중", "예약중", "판매완료"] %}
+                <option value="{{ item }}" {% if status == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">검색</button>
+        <a href="{{ url_for('index') }}">초기화</a>
+    </form>
+</section>
+<section class="product-section">
+    <h2>등록된 상품</h2>
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        {% if product.image_filename %}
+                            <img class="product-thumb" src="{{ url_for('static', filename='uploads/' + product.image_filename) }}" alt="{{ product.title }}">
+                        {% else %}
+                            <div class="product-thumb placeholder">사진 없음</div>
+                        {% endif %}
+                    </a>
+                    <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.title }}</a></h3>
+                    <p class="product-price">{{ "{:,}".format(product.price) }}원</p>
+                    <p>카테고리: {{ product.category }}</p>
+                    <p>상태: {{ product.status }}</p>
+                    <p>판매자: <a href="{{ url_for('user_profile', user_id=product.seller.id) }}">{{ product.seller.username }}</a></p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>등록된 상품이 없습니다.</p>
+    {% endif %}
+</section>
+{% endblock %}

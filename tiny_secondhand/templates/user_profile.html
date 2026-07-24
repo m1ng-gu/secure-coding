@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} 프로필 - Tiny Market{% endblock %}
+{% block content %}
+<section class="profile-box">
+    <h2>{{ profile_user.username }}님의 프로필</h2>
+    <p class="profile-bio">{{ profile_user.bio or '작성된 소개글이 없습니다.' }}</p>
+    {% if profile_user.is_blocked %}<p class="danger-text">현재 정지된 계정입니다.</p>{% endif %}
+    {% if current_user.id == profile_user.id %}
+        <a href="{{ url_for('mypage') }}">마이페이지에서 수정</a>
+    {% elif not profile_user.is_admin %}
+        <a href="{{ url_for('direct_chat', user_id=profile_user.id) }}">1대1 채팅</a>
+        · <a href="{{ url_for('report_user', user_id=profile_user.id) }}">사용자 신고</a>
+    {% endif %}
+</section>
+<section class="product-section">
+    <h3>등록한 상품</h3>
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                {% if product.image_filename %}<img class="product-thumb" src="{{ url_for('static', filename='uploads/' + product.image_filename) }}" alt="{{ product.title }}">{% endif %}
+                <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.title }}</a></h3>
+                <p>{{ "{:,}".format(product.price) }}원 · {{ product.status }}</p>
+            </article>
+        {% else %}<p>등록한 상품이 없습니다.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

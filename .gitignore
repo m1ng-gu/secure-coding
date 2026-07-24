@@ -1,0 +1,6 @@
+tiny_secondhand/instance/
+tiny_secondhand/__pycache__/
+tiny_secondhand/*.pyc
+tiny_secondhand/static/uploads/*
+!tiny_secondhand/static/uploads/.gitkeep
+tiny_secondhand/.env

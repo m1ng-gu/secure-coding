@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}사용자 신고 - Tiny Market{% endblock %}
+
+{% block content %}
+<section class="form-container">
+    <h2>사용자 신고</h2>
+
+    <p>
+        신고 대상:
+        <strong>{{ target_user.username }}</strong>
+    </p>
+
+    <form method="POST">
+        <label for="reason">신고 사유</label>
+
+        <select id="reason" name="reason" required>
+            <option value="">선택하세요</option>
+            <option value="사기 의심">사기 의심</option>
+            <option value="욕설 및 비방">욕설 및 비방</option>
+            <option value="스팸 메시지">스팸 메시지</option>
+            <option value="부적절한 거래">부적절한 거래</option>
+            <option value="기타">기타</option>
+        </select>
+
+        <label for="description">신고 내용</label>
+
+        <textarea
+            id="description"
+            name="description"
+            rows="7"
+            maxlength="1000"
+            required
+        ></textarea>
+
+        <button type="submit">신고 접수</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('index') }}">홈으로 돌아가기</a>
+    </p>
+</section>
+{% endblock %}

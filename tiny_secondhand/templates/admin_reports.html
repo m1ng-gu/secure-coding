@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}신고 관리 - Tiny Market{% endblock %}
+
+{% block content %}
+<h2>신고 관리</h2>
+
+{% if reports %}
+    {% for report in reports %}
+        <div class="report-card">
+            <p>
+                신고 번호:
+                {{ report.id }}
+            </p>
+
+            <p>
+                신고자:
+                {{ report.reporter.username }}
+            </p>
+
+            <p>
+                신고 사유:
+                {{ report.reason }}
+            </p>
+
+            <p>
+                신고 내용:
+                {{ report.description }}
+            </p>
+
+            <p>
+                처리 상태:
+                {{ report.status }}
+            </p>
+
+            {% if report.product %}
+                <p>
+                    신고 유형:
+                    상품 신고
+                </p>
+
+                <p>
+                    신고 상품:
+                    {{ report.product.title }}
+                </p>
+
+                <p>
+                    판매자:
+                    {{ report.product.seller.username }}
+                </p>
+
+                <p>
+                    <a href="{{ url_for(
+                        'product_detail',
+                        product_id=report.product.id
+                    ) }}">
+                        상품 상세 보기
+                    </a>
+                </p>
+
+                {% if report.product.is_hidden %}
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin_unhide_product',
+                            product_id=report.product.id
+                        ) }}"
+                    >
+                        <button type="submit">
+                            상품 숨김 해제
+                        </button>
+                    </form>
+                {% else %}
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin_hide_product',
+                            product_id=report.product.id
+                        ) }}"
+                    >
+                        <button type="submit">
+                            상품 숨김 처리
+                        </button>
+                    </form>
+                {% endif %}
+            {% endif %}
+
+            {% if report.target_user %}
+                <p>
+                    신고 유형:
+                    사용자 신고
+                </p>
+
+                <p>
+                    신고 대상:
+                    <strong>
+                        {{ report.target_user.username }}
+                    </strong>
+                </p>
+
+                {% if report.target_user.is_blocked %}
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin_unblock_user',
+                            user_id=report.target_user.id
+                        ) }}"
+                    >
+                        <button type="submit">
+                            사용자 정지 해제
+                        </button>
+                    </form>
+                {% else %}
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin_block_user',
+                            user_id=report.target_user.id
+                        ) }}"
+                    >
+                        <button type="submit">
+                            사용자 정지
+                        </button>
+                    </form>
+                {% endif %}
+            {% endif %}
+
+            {% if report.status != "처리완료" %}
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'admin_complete_report',
+                        report_id=report.id
+                    ) }}"
+                >
+                    <button type="submit">
+                        신고 처리 완료
+                    </button>
+                </form>
+            {% endif %}
+
+            <hr>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>접수된 신고가 없습니다.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}메시지함 - Tiny Market{% endblock %}
+{% block content %}
+<h2>1대1 채팅 및 상품 문의</h2>
+<h3>최근 1대1 채팅 상대</h3>
+{% if chat_partners %}
+    {% for user in chat_partners %}<p><a href="{{ url_for('direct_chat', user_id=user.id) }}">{{ user.username }}님과 채팅 열기</a></p>{% endfor %}
+{% else %}<p>아직 1대1 채팅 내역이 없습니다. <a href="{{ url_for('user_list') }}">사용자 조회</a>에서 채팅을 시작할 수 있습니다.</p>{% endif %}
+<hr>
+<h3>받은 상품 문의</h3>
+{% for message in received_messages %}
+    <article class="message-card">
+        <p>상품: <a href="{{ url_for('product_detail', product_id=message.product.id) }}">{{ message.product.title }}</a></p>
+        <p>보낸 사람: <a href="{{ url_for('direct_chat', user_id=message.sender.id) }}">{{ message.sender.username }}</a></p>
+        <p>{{ message.content }}</p><small>{{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </article>
+{% else %}<p>받은 상품 문의가 없습니다.</p>{% endfor %}
+<hr>
+<h3>보낸 상품 문의</h3>
+{% for message in sent_messages %}
+    <article class="message-card">
+        <p>상품: <a href="{{ url_for('product_detail', product_id=message.product.id) }}">{{ message.product.title }}</a></p>
+        <p>받는 사람: {{ message.receiver.username }}</p>
+        <p>{{ message.content }}</p><small>{{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </article>
+{% else %}<p>보낸 상품 문의가 없습니다.</p>{% endfor %}
+{% endblock %}

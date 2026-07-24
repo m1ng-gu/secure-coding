@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}상품 등록 - Tiny Market{% endblock %}
+{% block content %}
+<section class="form-container">
+    <h2>상품 등록</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="title">상품명</label>
+        <input type="text" id="title" name="title" maxlength="100" required>
+        <label for="price">가격</label>
+        <input type="number" id="price" name="price" min="1" required>
+        <label for="category">카테고리</label>
+        <select id="category" name="category" required>
+            <option value="">선택하세요</option>
+            {% for item in ["전자기기", "의류", "도서", "생활용품", "기타"] %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+        <label for="image">상품 사진</label>
+        <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <small>최대 5MB, png/jpg/jpeg/gif/webp</small>
+        <label for="description">상품 설명</label>
+        <textarea id="description" name="description" rows="7" required></textarea>
+        <button type="submit">상품 등록</button>
+    </form>
+</section>
+{% endblock %}

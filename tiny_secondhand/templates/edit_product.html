@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}상품 수정 - Tiny Market{% endblock %}
+{% block content %}
+<section class="form-container">
+    <h2>상품 수정</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="title">상품명</label>
+        <input type="text" id="title" name="title" value="{{ product.title }}" maxlength="100" required>
+        <label for="price">가격</label>
+        <input type="number" id="price" name="price" value="{{ product.price }}" min="1" required>
+        <label for="category">카테고리</label>
+        <select id="category" name="category" required>
+            {% for item in ["전자기기", "의류", "도서", "생활용품", "기타"] %}
+                <option value="{{ item }}" {% if product.category == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <label for="status">판매 상태</label>
+        <select id="status" name="status" required>
+            {% for item in ["판매중", "예약중", "판매완료"] %}
+                <option value="{{ item }}" {% if product.status == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        {% if product.image_filename %}
+            <img class="edit-preview" src="{{ url_for('static', filename='uploads/' + product.image_filename) }}" alt="현재 상품 사진">
+        {% endif %}
+        <label for="image">새 사진으로 변경</label>
+        <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <label for="description">상품 설명</label>
+        <textarea id="description" name="description" rows="7" required>{{ product.description }}</textarea>
+        <button type="submit">수정하기</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}사용자 조회 - Tiny Market{% endblock %}
+{% block content %}
+<h2>사용자 조회</h2>
+<form class="search-form" method="GET">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="아이디 검색">
+    <button type="submit">검색</button>
+    <a href="{{ url_for('user_list') }}">초기화</a>
+</form>
+<div class="user-list">
+    {% for user in users %}
+        <article class="user-card">
+            <h3><a href="{{ url_for('user_profile', user_id=user.id) }}">{{ user.username }}</a></h3>
+            <p>{{ user.bio or '소개글이 없습니다.' }}</p>
+            <p>등록 상품 {{ user.products|length }}개</p>
+            {% if user.is_blocked %}<p class="danger-text">정지 계정</p>{% endif %}
+        </article>
+    {% else %}<p>조회된 사용자가 없습니다.</p>{% endfor %}
+</div>
+{% endblock %}

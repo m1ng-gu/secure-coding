@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}전체 채팅 - Tiny Market{% endblock %}
+{% block content %}
+<h2>실시간 전체 채팅</h2>
+<p>로그인한 모든 사용자가 참여하는 채팅방입니다. 새 메시지는 약 2초마다 자동 반영됩니다.</p>
+<div id="global-chat-box" class="chat-box"></div>
+<form id="global-chat-form" class="chat-input-form">
+    <textarea id="global-chat-input" rows="3" maxlength="500" required></textarea>
+    <button type="submit">전송</button>
+</form>
+<p id="global-chat-error" class="danger-text"></p>
+{% endblock %}
+{% block scripts %}
+<script>
+let lastMessageId = 0;
+const box = document.getElementById('global-chat-box');
+const form = document.getElementById('global-chat-form');
+const input = document.getElementById('global-chat-input');
+const errorBox = document.getElementById('global-chat-error');
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function loadMessages() {
+    const response = await fetch(`/api/chat/messages?after_id=${lastMessageId}`);
+    if (!response.ok) return;
+    const messages = await response.json();
+    for (const message of messages) {
+        const item = document.createElement('div');
+        item.className = 'chat-message';
+        item.innerHTML = `<strong>${escapeHtml(message.username)}</strong><p>${escapeHtml(message.content)}</p><small>${message.created_at}</small>`;
+        box.appendChild(item);
+        lastMessageId = Math.max(lastMessageId, message.id);
+    }
+    if (messages.length) box.scrollTop = box.scrollHeight;
+}
+
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.textContent = '';
+    const response = await fetch('/api/chat/messages', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content: input.value})
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        errorBox.textContent = data.error || '전송에 실패했습니다.';
+        return;
+    }
+    input.value = '';
+    await loadMessages();
+});
+
+loadMessages();
+setInterval(loadMessages, 2000);
+</script>
+{% endblock %}
