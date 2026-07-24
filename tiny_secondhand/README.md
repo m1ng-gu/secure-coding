@@ -121,8 +121,8 @@ tiny_secondhand/
 ### 4.1 저장소 복제
 
 ```bash
-git clone <저장소 주소>
-cd tiny_secondhand
+git clone https://github.com/m1ng-gu/secure-coding.git
+cd secure-coding/tiny_secondhand
 ```
 
 ### 4.2 패키지 설치
